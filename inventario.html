@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- CONFIGURACIÓN BÁSICA DE LA PÁGINA -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema de Inventario - Municipalidad de Llicua</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    
+    <!-- ICONOS DE FONT AWESOME PARA MEJOR UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ENLACE AL ARCHIVO CSS EXTERNO -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+    <div class="container">
+        
+        <!-- ENCABEZADO CON TÍTULO Y ESTADO DE LA BD -->
+        <div class="header">
+            <!-- INDICADOR DE ESTADO DE BASE DE DATOS -->
+            <div class="db-status">
+                <i class="fas fa-database"></i>
+                <span>Base de Datos Activa</span>
+            </div>
+            
+            <!-- TÍTULO PRINCIPAL -->
+             <div class="db-status"> ... </div>
+                <br>
+            <h1>
+                Municipalidad de Centro Poblado de Llicua
+                 
+            </h1>
+            <p>Sistema de Inventario</p>
+            
+            <!-- INFORMACIÓN ADICIONAL -->
+            <div class="header-info">
+                <div class="date-info">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="time-info">
+                    <i class="fas fa-clock"></i>
+                    <span id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECCIÓN DE GESTIÓN DE BASE DE DATOS -->
+        <div class="backup-section">
+            <h3>
+                <i class="fas fa-database"></i>
+                Gestión de Base de Datos
+            </h3>
+            <p>Los datos se guardan automáticamente en tu computadora. Usa estas opciones para respaldar tu información:</p>
+            
+            <!-- BOTONES DE GESTIÓN -->
+            <div class="backup-buttons">
+                <button class="btn btn-success" onclick="backupData()">
+                    <i class="fas fa-download"></i>
+                    Crear Respaldo
+                </button>
+                <button class="btn btn-info" onclick="document.getElementById('restoreFile').click()">
+                    <i class="fas fa-upload"></i>
+                    Restaurar Respaldo
+                </button>
+                <button class="btn btn-warning" onclick="clearAllData()">
+                    <i class="fas fa-trash-alt"></i>
+                    Limpiar Base de Datos
+                </button>
+                <!-- INPUT OCULTO PARA CARGAR ARCHIVOS -->
+                <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="restoreData(event)">
+            </div>
+        </div>
+        
+        <!-- PANEL DE ESTADÍSTICAS -->
+        <div class="stats">
+            <!-- TARJETA: TOTAL DE ITEMS -->
+            <div class="stat-card total">
+                <div class="stat-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="totalItems">0</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+            </div>
+            
+            <!-- TARJETA: ITEMS EN BUEN ESTADO -->
+            <div class="stat-card good">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="buenoItems">0</div>
+                    <div class="stat-label">Estado Bueno</div>
+                </div>
+            </div>
+            
+            <!-- TARJETA: ITEMS EN ESTADO REGULAR -->
+            <div class="stat-card regular">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="regularItems">0</div>
+                    <div class="stat-label">Estado Regular</div>
+                </div>
+            </div>
+            
+            <!-- TARJETA: ITEMS EN MAL ESTADO -->
+            <div class="stat-card bad">
+                <div class="stat-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="maloItems">0</div>
+                    <div class="stat-label">Estado Malo</div>
+                </div>
+            </div>
+            
+            <!-- TARJETA: VALOR TOTAL -->
+            <div class="stat-card value">
+                <div class="stat-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number" id="totalValue">S/ 0.00</div>
+                    <div class="stat-label">Valor Total</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONTROLES DE BÚSQUEDA Y FILTROS -->
+        <div class="controls">
+            <!-- SECCIÓN DE FILTROS -->
+            <div class="search-filter">
+                <!-- CAMPO DE BÚSQUEDA -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-search"></i>
+                        Buscar
+                    </label>
+                    <input type="text" id="searchInput" placeholder="Buscar por descripción, código o responsable...">
+                </div>
+                
+                <!-- FILTRO POR CATEGORÍA -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-folder"></i>
+                        Filtrar Categoría
+                    </label>
+                    <select id="categoryFilter">
+                        <option value="">Todas las categorías</option>
+                        <option value="Archivadores">📁 Archivadores</option>
+                        <option value="Documentos">📄 Documentos</option>
+                        <option value="Mobiliario">🪑 Mobiliario</option>
+                        <option value="Equipos de Cómputo">💻 Equipos de Cómputo</option>
+                        <option value="Equipos de Oficina">🖨️ Equipos de Oficina</option>
+                        
+                    </select>
+                </div>
+                
+                <!-- FILTRO POR ESTADO -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-filter"></i>
+                        Filtrar Estado
+                    </label>
+                    <select id="statusFilter">
+                        <option value="">Todos los estados</option>
+                        <option value="Bueno">✅ Bueno</option>
+                        <option value="Regular">⚠️ Regular</option>
+                        <option value="Malo">❌ Malo</option>
+                    </select>
+                </div>
+                
+                <!-- BOTÓN LIMPIAR FILTROS -->
+                <button class="btn btn-secondary" onclick="clearFilters()">
+                    <i class="fas fa-eraser"></i>
+                    Limpiar Filtros
+                </button>
+            </div>
+            
+            <!-- BOTONES DE ACCIÓN PRINCIPALES -->
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel"></i>
+                    Exportar Excel
+                </button>
+                <button class="btn btn-info" onclick="showAddForm()">
+                    <i class="fas fa-plus"></i>
+                    Agregar Item
+                </button>
+            </div>
+        </div>
+        
+        <!-- CONTENEDOR DE LA TABLA -->
+        <div class="table-container">
+            <!-- ENCABEZADO DE LA TABLA -->
+            <div class="table-header">
+                <h3>
+                    <i class="fas fa-list"></i>
+                    Inventario Completo
+                </h3>
+                <div class="results-info">
+                    <span id="resultsCount">0 elementos encontrados</span>
+                </div>
+            </div>
+            
+            <!-- TABLA DE INVENTARIO -->
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-barcode"></i> Código</th>
+                        <th><i class="fas fa-tags"></i> Categoría</th>
+                        <th><i class="fas fa-info-circle"></i> Descripción</th>
+                        <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                        <th><i class="fas fa-heartbeat"></i> Estado</th>
+                        <th><i class="fas fa-calendar"></i> Fecha Ingreso</th>
+                        <th><i class="fas fa-user"></i> Responsable</th>
+                        <th><i class="fas fa-dollar-sign"></i> Valor (S/)</th>
+                        <th><i class="fas fa-comment"></i> Observaciones</th>
+                        <th><i class="fas fa-cogs"></i> Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody">
+                    <!-- LOS DATOS SE CARGAN DINÁMICAMENTE AQUÍ -->
+                </tbody>
+            </table>
+            
+            <!-- MENSAJE CUANDO NO HAY DATOS -->
+            <div id="noDataMessage" class="no-data" style="display: none;">
+                <i class="fas fa-inbox"></i>
+                <h3>No se encontraron elementos</h3>
+                <p>No hay elementos que coincidan con los filtros aplicados.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA AGREGAR/EDITAR ITEMS -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <!-- ENCABEZADO DEL MODAL -->
+            <div class="modal-header">
+                <h2 id="modalTitle">
+                    <i class="fas fa-plus-circle"></i>
+                    Agregar Nuevo Item
+                </h2>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- FORMULARIO -->
+            <form id="itemForm" class="modal-body">
+                <!-- FILA 1: CATEGORÍA Y ESTADO -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-tags"></i>
+                            Categoría *
+                        </label>
+                        <select id="categoria" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Archivadores">📁 Archivadores</option>
+                            <option value="Documentos">📄 Documentos</option>
+                            <option value="Mobiliario">🪑 Mobiliario</option>
+                            <option value="Equipos de Cómputo">💻 Equipos de Cómputo</option>
+                            <option value="Equipos de Oficina">🖨️ Equipos de Oficina</option>
+                            
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-heartbeat"></i>
+                            Estado *
+                        </label>
+                        <select id="estado" required>
+                            <option value="Bueno">✅ Bueno</option>
+                            <option value="Regular">⚠️ Regular</option>
+                            <option value="Malo">❌ Malo</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- DESCRIPCIÓN -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-info-circle"></i>
+                        Descripción *
+                    </label>
+                    <input type="text" id="descripcion" required placeholder="Ej: Archivador metálico 4 gavetas">
+                </div>
+                
+                <!-- FILA 2: UBICACIÓN Y RESPONSABLE -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-map-marker-alt"></i>
+                            Ubicación
+                        </label>
+                        <input type="text" id="ubicacion" placeholder="Ej: Oficina del Alcalde">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-user"></i>
+                            Responsable
+                        </label>
+                        <input type="text" id="responsable" placeholder="Nombre del responsable">
+                    </div>
+                </div>
+                
+                <!-- FILA 3: FECHA Y VALOR -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-calendar"></i>
+                            Fecha de Ingreso
+                        </label>
+                        <input type="date" id="fechaIngreso">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-dollar-sign"></i>
+                            Valor Estimado (S/)
+                        </label>
+                        <input type="number" id="valor" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                
+                <!-- OBSERVACIONES -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-comment"></i>
+                        Observaciones
+                    </label>
+                    <textarea id="observaciones" placeholder="Observaciones adicionales..." rows="3"></textarea>
+                </div>
+                
+                <!-- BOTONES DEL FORMULARIO -->
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i>
+                        Guardar en BD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <div class="toast-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="toast-message">
+                <strong>¡Éxito!</strong>
+                <span>Operación completada correctamente.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARCHIVO JAVASCRIPT EXTERNO -->
+    <script src="script.js"></script>
+</body>
+</html>
